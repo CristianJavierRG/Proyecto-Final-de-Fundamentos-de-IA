@@ -1,33 +1,67 @@
 $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas)
-<h1>Index</h1>
+<main class="page">
+    <header class="intro">
+        <p class="eyebrow">Analisis de datos, sin complicaciones</p>
+        <h1>Tu CSV, mas claro.</h1>
+        <p class="subtitle">Sube un archivo y explora sus columnas, tipos de datos y estadisticas en un solo lugar.</p>
+    </header>
 
-<form method="POST" enctype="multipart/form-data">
-    <label>Selecciona el Archivo CSV</label><br>
-    <input type="file" name="archivo_csv" accept=".csv" required><br>
-    <input type="submit" value="Subir Archivo y Procesarlo">
-</form>
+    <section class="panel upload-panel">
+        <h2>Empieza con tu archivo</h2>
+        <p class="upload-hint">Selecciona un archivo CSV para ver un resumen de sus datos.</p>
+        <form method="POST" enctype="multipart/form-data">
+            <input class="file-input" type="file" name="archivo_csv" accept=".csv" required aria-label="Selecciona el archivo CSV">
+            <button class="submit-button" type="submit">Subir y analizar archivo</button>
+        </form>
 
-$if error:
-    <p>$error</p>
+        $if error:
+            <p class="error-message" role="alert">$error</p>
+    </section>
 
-$if nombre_archivo:
-    <h2>Archivo: $nombre_archivo</h2>
-    <h4>Cantidad de filas: $filas</h4>
-    <h4>Cantidad de columnas: $cantidad_columnas</h4>
-    <h2>Estadistica por columna</h2>
-    <ul>
-        $for columna in estadisticas:
-            <li>
-                Columna: $columna["nombre"]
-                <ul>
-                    <li>Tipo de dato: $columna["tipo"]</li>
-                    <li>Valores nulos: $columna["nulos"]</li>
-                    <li>Maximo (numericas): $columna["maximo"]</li>
-                    <li>Minimo (numericas): $columna["minimo"]</li>
-                    <li>Mediana (numericas): $columna["mediana"]</li>
-                    <li>Media (numericas): $columna["media"]</li>
-                    <li>Desviacion estandar (numericas): $columna["desviacion"]</li>
-                    <li>Moda: $columna["moda"]</li>
-                </ul>
-            </li>
-    </ul>
+    $if nombre_archivo:
+        <section class="results" aria-labelledby="results-title">
+            <div class="results-heading">
+                <div>
+                    <h2 id="results-title">Resumen del archivo</h2>
+                    <p class="filename">$nombre_archivo</p>
+                </div>
+            </div>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <span class="summary-label">Filas</span>
+                    <span class="summary-value">$filas</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-label">Columnas</span>
+                    <span class="summary-value">$cantidad_columnas</span>
+                </div>
+            </div>
+
+            <h3 class="stats-title">Estadisticas por columna</h3>
+            <div class="stats-grid">
+                $for columna in estadisticas:
+                    <article class="column-card">
+                        <h4 class="column-name">$columna["nombre"]</h4>
+                        <dl class="stat-list">
+                            <dt>Tipo de dato</dt>
+                            <dd>$columna["tipo"]</dd>
+                            <dt>Valores nulos</dt>
+                            <dd>$columna["nulos"]</dd>
+                            <dt>Maximo</dt>
+                            <dd>$columna["maximo"]</dd>
+                            <dt>Minimo</dt>
+                            <dd>$columna["minimo"]</dd>
+                            <dt>Mediana</dt>
+                            <dd>$columna["mediana"]</dd>
+                            <dt>Media</dt>
+                            <dd>$columna["media"]</dd>
+                            <dt>Desviacion estandar</dt>
+                            <dd>$columna["desviacion"]</dd>
+                            <dt>Moda</dt>
+                            <dd>$columna["moda"]</dd>
+                        </dl>
+                    </article>
+            </div>
+        </section>
+</main>

@@ -23,8 +23,6 @@ class Index:
                 pd.api.types.is_numeric_dtype(columna.dtype)
                 and not pd.api.types.is_bool_dtype(columna.dtype)
             )
-            moda = columna.mode(dropna=True)
-
             estadisticas.append({
                 "nombre": str(nombre),
                 "tipo": str(columna.dtype),
@@ -34,7 +32,7 @@ class Index:
                 "mediana": self._formatear(columna.median()) if numerica else "-",
                 "media": self._formatear(columna.mean()) if numerica else "-",
                 "desviacion": self._formatear(columna.std()) if numerica else "-",
-                "moda": ", ".join(self._formatear(valor) for valor in moda) or "Sin datos",
+                "moda": self._calcular_moda(columna),
             })
 
         informacion = {
@@ -92,3 +90,19 @@ class Index:
     @staticmethod
     def _formatear(valor):
         return "Sin datos" if pd.isna(valor) else str(valor)
+
+    @classmethod
+    def _calcular_moda(cls, columna):
+        frecuencias = columna.value_counts(dropna=True)
+        if frecuencias.empty:
+            return "Sin datos"
+
+        frecuencia_maxima = frecuencias.iloc[0]
+        if frecuencia_maxima == 1:
+            return "Sin moda (valores unicos)"
+
+        valores_moda = frecuencias[frecuencias == frecuencia_maxima].index
+        mostrados = [cls._formatear(valor) for valor in valores_moda[:3]]
+        restantes = len(valores_moda) - len(mostrados)
+        resultado = ", ".join(mostrados)
+        return f"{resultado} y {restantes} mas" if restantes else resultado
