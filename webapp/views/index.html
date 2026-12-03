@@ -1,0 +1,33 @@
+$def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas)
+<h1>Index</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    <label>Selecciona el Archivo CSV</label><br>
+    <input type="file" name="archivo_csv" accept=".csv" required><br>
+    <input type="submit" value="Subir Archivo y Procesarlo">
+</form>
+
+$if error:
+    <p>$error</p>
+
+$if nombre_archivo:
+    <h2>Archivo: $nombre_archivo</h2>
+    <h4>Cantidad de filas: $filas</h4>
+    <h4>Cantidad de columnas: $cantidad_columnas</h4>
+    <h2>Estadistica por columna</h2>
+    <ul>
+        $for columna in estadisticas:
+            <li>
+                Columna: $columna["nombre"]
+                <ul>
+                    <li>Tipo de dato: $columna["tipo"]</li>
+                    <li>Valores nulos: $columna["nulos"]</li>
+                    <li>Maximo (numericas): $columna["maximo"]</li>
+                    <li>Minimo (numericas): $columna["minimo"]</li>
+                    <li>Mediana (numericas): $columna["mediana"]</li>
+                    <li>Media (numericas): $columna["media"]</li>
+                    <li>Desviacion estandar (numericas): $columna["desviacion"]</li>
+                    <li>Moda: $columna["moda"]</li>
+                </ul>
+            </li>
+    </ul>
