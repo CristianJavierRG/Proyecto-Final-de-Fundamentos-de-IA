@@ -20,25 +20,27 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
 
     $if nombre_archivo:
         <section class="results" aria-labelledby="results-title">
-            <div class="results-heading">
-                <div>
-                    <h2 id="results-title">Resumen del archivo</h2>
-                    <p class="filename">$nombre_archivo</p>
+            <section class="panel summary-section" aria-labelledby="results-title">
+                <div class="results-heading">
+                    <div>
+                        <h2 id="results-title">Resumen del archivo</h2>
+                        <p class="filename">$nombre_archivo</p>
+                    </div>
                 </div>
-            </div>
 
-            <div class="summary">
-                <div class="summary-card">
-                    <span class="summary-label">Filas</span>
-                    <span class="summary-value">$filas</span>
+                <div class="summary">
+                    <div class="summary-card">
+                        <span class="summary-label">Filas</span>
+                        <span class="summary-value">$filas</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">Columnas</span>
+                        <span class="summary-value">$cantidad_columnas</span>
+                    </div>
                 </div>
-                <div class="summary-card">
-                    <span class="summary-label">Columnas</span>
-                    <span class="summary-value">$cantidad_columnas</span>
-                </div>
-            </div>
+            </section>
 
-            <section class="preview-section" aria-labelledby="preview-title">
+            <section class="panel data-section preview-section" aria-labelledby="preview-title">
                 <h3 class="stats-title" id="preview-title">Vista previa de los primeros 5 registros</h3>
                 <div class="table-container">
                     <table class="preview-table">
@@ -59,30 +61,32 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                 </div>
             </section>
 
-            <h3 class="stats-title">Estadisticas por columna</h3>
-            <div class="stats-grid">
-                $for columna in estadisticas:
-                    <details class="column-card">
-                        <summary class="column-name">$columna["nombre"]</summary>
-                        <dl class="stat-list">
-                            <dt>Tipo de dato</dt>
-                            <dd>$columna["tipo"]</dd>
-                            <dt>Valores nulos</dt>
-                            <dd>$columna["nulos"]</dd>
-                            <dt>Maximo</dt>
-                            <dd>$columna["maximo"]</dd>
-                            <dt>Minimo</dt>
-                            <dd>$columna["minimo"]</dd>
-                            <dt>Mediana</dt>
-                            <dd>$columna["mediana"]</dd>
-                            <dt>Media</dt>
-                            <dd>$columna["media"]</dd>
-                            <dt>Desviacion estandar</dt>
-                            <dd>$columna["desviacion"]</dd>
-                            <dt>Moda</dt>
-                            <dd>$columna["moda"]</dd>
-                        </dl>
-                    </details>
-            </div>
+            <section class="panel data-section statistics-section" aria-labelledby="statistics-title">
+                <h3 class="stats-title" id="statistics-title">Estadisticas de Columna</h3>
+                <div class="stats-grid">
+                    $for columna in estadisticas:
+                        <details class="column-card">
+                            <summary class="column-name">$columna["nombre"]</summary>
+                            <dl class="stat-list">
+                                <dt>Tipo de dato</dt>
+                                <dd>$columna["tipo"]</dd>
+                                <dt>Valores nulos</dt>
+                                <dd>$columna["nulos"]</dd>
+                                <dt>Maximo</dt>
+                                <dd>$columna["maximo"]</dd>
+                                <dt>Minimo</dt>
+                                <dd>$columna["minimo"]</dd>
+                                <dt>Mediana</dt>
+                                <dd>$columna["mediana"]</dd>
+                                <dt>Media</dt>
+                                <dd>$columna["media"]</dd>
+                                <dt>Desviacion estandar</dt>
+                                <dd>$columna["desviacion"]</dd>
+                                <dt>Moda</dt>
+                                <dd>$columna["moda"]</dd>
+                            </dl>
+                        </details>
+                </div>
+            </section>
         </section>
 </main>
