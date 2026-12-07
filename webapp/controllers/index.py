@@ -25,9 +25,7 @@ class Index:
             elif columna.nunique() == columna.count():
                 moda_texto = "Sin moda (valores unicos)"
             else:
-                moda_texto = ", ".join(moda.iloc[:3].astype(str))
-                if len(moda) > 3:
-                    moda_texto += f" y {len(moda) - 3} mas"
+                moda_texto = ", ".join(moda.astype(str))
 
             numerica = (
                 pd.api.types.is_numeric_dtype(columna.dtype)

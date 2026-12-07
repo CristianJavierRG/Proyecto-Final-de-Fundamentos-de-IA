@@ -62,8 +62,8 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
             <h3 class="stats-title">Estadisticas por columna</h3>
             <div class="stats-grid">
                 $for columna in estadisticas:
-                    <article class="column-card">
-                        <h4 class="column-name">$columna["nombre"]</h4>
+                    <details class="column-card">
+                        <summary class="column-name">$columna["nombre"]</summary>
                         <dl class="stat-list">
                             <dt>Tipo de dato</dt>
                             <dd>$columna["tipo"]</dd>
@@ -82,7 +82,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                             <dt>Moda</dt>
                             <dd>$columna["moda"]</dd>
                         </dl>
-                    </article>
+                    </details>
             </div>
         </section>
 </main>
