@@ -19,6 +19,16 @@ class Index:
         estadisticas = []
         for posicion, nombre in enumerate(df.columns):
             columna = df.iloc[:, posicion]
+            moda = columna.mode()
+            if moda.empty:
+                moda_texto = "Sin datos"
+            elif columna.nunique() == columna.count():
+                moda_texto = "Sin moda (valores unicos)"
+            else:
+                moda_texto = ", ".join(moda.iloc[:3].astype(str))
+                if len(moda) > 3:
+                    moda_texto += f" y {len(moda) - 3} mas"
+
             numerica = (
                 pd.api.types.is_numeric_dtype(columna.dtype)
                 and not pd.api.types.is_bool_dtype(columna.dtype)
@@ -32,7 +42,7 @@ class Index:
                 "mediana": self._formatear(columna.median()) if numerica else "-",
                 "media": self._formatear(columna.mean()) if numerica else "-",
                 "desviacion": self._formatear(columna.std()) if numerica else "-",
-                "moda": self._calcular_moda(columna),
+                "moda": moda_texto,
             })
 
         informacion = {
@@ -46,7 +56,7 @@ class Index:
         return informacion
     
     def GET(self):
-        return render.index(None, None, 0, 0, [])
+        return render.index(None, None, 0, 0, [], [], [])
 
     def POST(self):
         formulario = web.input(archivo_csv={})
@@ -55,10 +65,10 @@ class Index:
             nombre_archivo = archivo.filename
 
             if not nombre_archivo:
-                return render.index("Selecciona un archivo CSV.", None, 0, 0, [])
+                return render.index("Selecciona un archivo CSV.", None, 0, 0, [], [], [])
 
             if not nombre_archivo.lower().endswith(".csv"):
-                return render.index("El archivo debe ser CSV.", None, 0, 0, [])
+                return render.index("El archivo debe ser CSV.", None, 0, 0, [], [], [])
 
             contenido_byte = archivo.file.read()
 
@@ -71,7 +81,12 @@ class Index:
                     0,
                     0,
                     [],
+                    [],
+                    [],
                 )
+
+            encabezados = df.columns.astype(str).tolist()
+            registros = df.head(5).astype(object).fillna("").astype(str).values.tolist()
 
             ruta_archivo = "static/csv/datos.csv"
             df.to_csv(ruta_archivo, index=False)
@@ -83,26 +98,11 @@ class Index:
                 csv_info["filas"],
                 csv_info["cantidad_columnas"],
                 csv_info["estadisticas"],
+                encabezados,
+                registros,
             )
         else:
             return "No se puede procesar el archivo"
 
-    @staticmethod
-    def _formatear(valor):
+    def _formatear(self, valor):
         return "Sin datos" if pd.isna(valor) else str(valor)
-
-    @classmethod
-    def _calcular_moda(cls, columna):
-        frecuencias = columna.value_counts(dropna=True)
-        if frecuencias.empty:
-            return "Sin datos"
-
-        frecuencia_maxima = frecuencias.iloc[0]
-        if frecuencia_maxima == 1:
-            return "Sin moda (valores unicos)"
-
-        valores_moda = frecuencias[frecuencias == frecuencia_maxima].index
-        mostrados = [cls._formatear(valor) for valor in valores_moda[:3]]
-        restantes = len(valores_moda) - len(mostrados)
-        resultado = ", ".join(mostrados)
-        return f"{resultado} y {restantes} mas" if restantes else resultado

@@ -1,4 +1,4 @@
-$def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas)
+$def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabezados, registros)
 <main class="page">
     <header class="intro">
         <p class="eyebrow">Analisis de datos, sin complicaciones</p>
@@ -11,7 +11,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas)
         <p class="upload-hint">Selecciona un archivo CSV para ver un resumen de sus datos.</p>
         <form method="POST" enctype="multipart/form-data">
             <input class="file-input" type="file" name="archivo_csv" accept=".csv" required aria-label="Selecciona el archivo CSV">
-            <button class="submit-button" type="submit">Subir y analizar archivo</button>
+            <button class="submit-button" type="submit">Cargar Dataset</button>
         </form>
 
         $if error:
@@ -37,6 +37,27 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas)
                     <span class="summary-value">$cantidad_columnas</span>
                 </div>
             </div>
+
+            <section class="preview-section" aria-labelledby="preview-title">
+                <h3 class="stats-title" id="preview-title">Vista previa de los primeros 5 registros</h3>
+                <div class="table-container">
+                    <table class="preview-table">
+                        <thead>
+                            <tr>
+                                $for encabezado in encabezados:
+                                    <th scope="col">$encabezado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            $for registro in registros:
+                                <tr>
+                                    $for valor in registro:
+                                        <td>$valor</td>
+                                </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
             <h3 class="stats-title">Estadisticas por columna</h3>
             <div class="stats-grid">
