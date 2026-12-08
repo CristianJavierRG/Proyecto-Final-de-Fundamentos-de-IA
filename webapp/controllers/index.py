@@ -1,106 +1,94 @@
 import web
-import io
-import csv
 
-import pandas as pd
-import json
+from webapp.controllers.cargar_csv import CargarCSV
+from webapp.controllers.entrenar import Entrenar
+from webapp.controllers.explorar_datos import ExplorarDatos
+from webapp.controllers.predecir import Predecir
+from webapp.controllers.preprocesar import Preprocesar
 
-render = web.template.render('webapp/views', base='template')
+render = web.template.render("webapp/views", base="template")
+
 
 class Index:
-
     def __init__(self) -> None:
-        pass
+        self.explorador = ExplorarDatos()
+        self.cargador = CargarCSV(self._render)
+        self.preprocesador = Preprocesar(self._render)
+        self.entrenador = Entrenar(self._render)
+        self.predictor = Predecir(self._render)
 
-    def info(self):
-        ruta_archivo = f"static/csv/datos.csv"
-        df = pd.read_csv(ruta_archivo)
+    def info(self, df=None):
+        return self.explorador.info(df)
 
-        estadisticas = []
-        for posicion, nombre in enumerate(df.columns):
-            columna = df.iloc[:, posicion]
-            moda = columna.mode()
-            if moda.empty:
-                moda_texto = "Sin datos"
-            elif columna.nunique() == columna.count():
-                moda_texto = "Sin moda (valores unicos)"
-            else:
-                moda_texto = ", ".join(moda.astype(str))
-
-            numerica = (
-                pd.api.types.is_numeric_dtype(columna.dtype)
-                and not pd.api.types.is_bool_dtype(columna.dtype)
-            )
-            estadisticas.append({
-                "nombre": str(nombre),
-                "tipo": str(columna.dtype),
-                "nulos": int(columna.isna().sum()),
-                "maximo": self._formatear(columna.max()) if numerica else "-",
-                "minimo": self._formatear(columna.min()) if numerica else "-",
-                "mediana": self._formatear(columna.median()) if numerica else "-",
-                "media": self._formatear(columna.mean()) if numerica else "-",
-                "desviacion": self._formatear(columna.std()) if numerica else "-",
-                "moda": moda_texto,
-            })
-
-        informacion = {
-            "shape": df.shape,
-            "dtype": df.dtypes,
-            "filas": len(df),
-            "cantidad_columnas": len(df.columns),
-            "estadisticas": estadisticas,
-        }
-
-        return informacion
-    
     def GET(self):
-        return render.index(None, None, 0, 0, [], [], [])
+        return self._render()
 
     def POST(self):
-        formulario = web.input(archivo_csv={})
-        if 'archivo_csv' in formulario:
-            archivo = formulario['archivo_csv']
-            nombre_archivo = archivo.filename
+        formulario = web.input(
+            archivo_csv={},
+            accion="",
+            predictoras=[],
+            objetivo="",
+            escalado="estandar",
+            rango_minimo="0",
+            rango_maximo="1",
+            nombre_archivo="",
+            tipo_modelo="regresion",
+            porcentaje_entrenamiento="80",
+            semilla="123",
+        )
+        if formulario.accion == "preprocesar":
+            return self.preprocesador.procesar(formulario)
+        if formulario.accion == "entrenar":
+            return self.entrenador.procesar(formulario)
+        if formulario.accion == "predecir":
+            return self.predictor.procesar(formulario)
 
-            if not nombre_archivo:
-                return render.index("Selecciona un archivo CSV.", None, 0, 0, [], [], [])
+        return self.cargador.procesar(formulario)
 
-            if not nombre_archivo.lower().endswith(".csv"):
-                return render.index("El archivo debe ser CSV.", None, 0, 0, [], [], [])
-
-            contenido_byte = archivo.file.read()
-
-            try:
-                df = pd.read_csv(io.BytesIO(contenido_byte))
-            except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError):
-                return render.index(
-                    "No se pudo leer el archivo. Verifica que sea un CSV valido.",
-                    None,
-                    0,
-                    0,
-                    [],
-                    [],
-                    [],
-                )
-
+    def _render(
+        self,
+        error=None,
+        nombre_archivo=None,
+        df=None,
+        error_preprocesamiento=None,
+        preprocesamiento_completo=False,
+        error_entrenamiento=None,
+        resultado_entrenamiento=None,
+        error_prediccion=None,
+        resultado_prediccion=None,
+        campos_prediccion=None,
+        modelo_entrenado=False,
+    ):
+        filas = 0
+        cantidad_columnas = 0
+        estadisticas = []
+        encabezados = []
+        registros = []
+        if nombre_archivo is not None and df is not None:
+            informacion = self.explorador.info(df)
+            filas = informacion["filas"]
+            cantidad_columnas = informacion["cantidad_columnas"]
+            estadisticas = informacion["estadisticas"]
             encabezados = df.columns.astype(str).tolist()
             registros = df.head(5).astype(object).fillna("").astype(str).values.tolist()
-
-            ruta_archivo = "static/csv/datos.csv"
-            df.to_csv(ruta_archivo, index=False)
-
-            csv_info = self.info()
-            return render.index(
-                None,
-                nombre_archivo,
-                csv_info["filas"],
-                csv_info["cantidad_columnas"],
-                csv_info["estadisticas"],
-                encabezados,
-                registros,
-            )
         else:
-            return "No se puede procesar el archivo"
+            nombre_archivo = None
 
-    def _formatear(self, valor):
-        return "Sin datos" if pd.isna(valor) else str(valor)
+        return render.index(
+            error,
+            nombre_archivo,
+            filas,
+            cantidad_columnas,
+            estadisticas,
+            encabezados,
+            registros,
+            error_preprocesamiento,
+            preprocesamiento_completo,
+            error_entrenamiento,
+            resultado_entrenamiento,
+            error_prediccion,
+            resultado_prediccion,
+            campos_prediccion or [],
+            modelo_entrenado,
+        )

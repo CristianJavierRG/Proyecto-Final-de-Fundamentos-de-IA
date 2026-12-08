@@ -32,6 +32,43 @@
         text-align: center;
     }
 
+    .step-tabs {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 24px;
+        padding: 4px 2px 12px;
+        overflow-x: auto;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .step-tab {
+        flex: 0 0 auto;
+        padding: 10px 14px;
+        border: 1px solid #d5d5d5;
+        border-radius: 6px;
+        background: #fff;
+        color: #555;
+        cursor: pointer;
+        font: inherit;
+        font-size: .9rem;
+    }
+
+    .step-tab[aria-current="step"] {
+        border-color: #0078d4;
+        background: #f0f7fc;
+        color: #005a9e;
+        font-weight: 600;
+    }
+
+    .step-tab:focus-visible {
+        outline: 3px solid #0078d4;
+        outline-offset: 2px;
+    }
+
+    .workflow-step[hidden] {
+        display: none;
+    }
+
     .eyebrow {
         display: inline-block;
         margin: 0 0 12px;
@@ -211,6 +248,197 @@
         margin-bottom: 20px;
     }
 
+    .preprocess-panel {
+        margin-bottom: 20px;
+        padding: 22px;
+    }
+
+    .training-panel {
+        margin-top: 20px;
+    }
+
+    .preprocess-hint {
+        margin: 0 0 18px;
+        color: #666;
+    }
+
+    .preprocess-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr);
+        gap: 18px;
+    }
+
+    .preprocess-fieldset {
+        min-width: 0;
+        margin: 0 0 16px;
+        padding: 14px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+    }
+
+    .preprocess-fieldset legend {
+        padding: 0 6px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .column-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+        max-height: 240px;
+        overflow-y: auto;
+    }
+
+    .column-option,
+    .option-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        color: #333;
+        overflow-wrap: anywhere;
+    }
+
+    .column-option input,
+    .option-label input {
+        flex: 0 0 auto;
+        margin-top: 4px;
+    }
+
+    .preprocess-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .preprocess-controls > label {
+        font-weight: 600;
+    }
+
+    .preprocess-controls select,
+    .range-controls input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font: inherit;
+    }
+
+    .range-controls {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px 12px;
+    }
+
+    .success-message {
+        margin: 18px 0 0;
+        padding: 13px 15px;
+        border: 1px solid #a8d7a8;
+        border-radius: 6px;
+        background: #f1faf1;
+        color: #107c10;
+    }
+
+    .success-message a {
+        color: #005a9e;
+        font-weight: 600;
+    }
+
+    .training-result {
+        margin-top: 20px;
+        padding: 16px;
+        border: 1px solid #a8d7a8;
+        border-radius: 6px;
+        background: #f1faf1;
+    }
+
+    .training-result h4 {
+        margin: 0 0 8px;
+        color: #107c10;
+    }
+
+    .training-result h3 {
+        margin: 0 0 12px;
+        color: #107c10;
+    }
+
+    .training-result > p {
+        color: #333;
+    }
+
+    .model-download {
+        display: inline-block;
+        margin-top: 16px;
+        margin-right: 16px;
+        color: #005a9e;
+        font-weight: 600;
+    }
+
+    .evaluation-plot {
+        display: block;
+        width: min(100%, 720px);
+        height: auto;
+        margin-top: 18px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+    .prediction-panel {
+        margin-top: 20px;
+    }
+
+    .prediction-fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 14px;
+        margin-bottom: 8px;
+    }
+
+    .prediction-field {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .prediction-field label {
+        color: #333;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .prediction-field input,
+    .prediction-field select {
+        width: 100%;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: #fff;
+        font: inherit;
+    }
+
+    .prediction-result {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+        padding: 18px;
+        border-left: 4px solid #0078d4;
+        border-radius: 6px;
+        background: #f5faff;
+        color: #333;
+    }
+
+    .prediction-result strong {
+        color: #0078d4;
+        font-size: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+
     .table-container {
         overflow-x: auto;
         border: 1px solid #e0e0e0;
@@ -343,5 +571,13 @@
 
         .summary-section {
             padding: 16px;
+        }
+
+        .preprocess-panel {
+            padding: 16px;
+        }
+
+        .preprocess-grid {
+            grid-template-columns: minmax(0, 1fr);
         }
     }

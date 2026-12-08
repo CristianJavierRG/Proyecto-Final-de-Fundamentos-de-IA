@@ -1,14 +1,39 @@
-$def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabezados, registros)
+$def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabezados, registros, error_preprocesamiento, preprocesamiento_completo, error_entrenamiento, resultado_entrenamiento, error_prediccion, resultado_prediccion, campos_prediccion, modelo_entrenado)
 <main class="page">
     <header class="intro">
         <p class="eyebrow">Analisis de datos, sin complicaciones</p>
         <h1>Tu CSV, mas claro.</h1>
-        <p class="subtitle">Sube un archivo y explora sus columnas, tipos de datos y estadisticas en un solo lugar.</p>
+        <p class="subtitle">Carga tus datos, explóralos y crea un modelo paso a paso.</p>
     </header>
 
-    <section class="panel upload-panel">
-        <h2>Empieza con tu archivo</h2>
-        <p class="upload-hint">Selecciona un archivo CSV para ver un resumen de sus datos.</p>
+    <nav class="step-tabs" aria-label="Etapas del analisis">
+        <button class="step-tab" type="button" data-step-tab="0" aria-controls="step-upload">
+            1. Cargar datos
+        </button>
+        $if nombre_archivo:
+            <button class="step-tab" type="button" data-step-tab="1" aria-controls="step-explore">
+                2. Explorar
+            </button>
+            <button class="step-tab" type="button" data-step-tab="2" aria-controls="step-preprocess">
+                3. Preprocesar
+            </button>
+        $if preprocesamiento_completo:
+            <button class="step-tab" type="button" data-step-tab="3" aria-controls="step-training">
+                4. Configurar modelo
+            </button>
+        $if resultado_entrenamiento:
+            <button class="step-tab" type="button" data-step-tab="4" aria-controls="step-model">
+                5. Modelo entrenado
+            </button>
+        $if modelo_entrenado:
+            <button class="step-tab" type="button" data-step-tab="5" aria-controls="step-prediction">
+                6. Predicciones
+            </button>
+    </nav>
+
+    <section class="workflow-step upload-panel" id="step-upload" data-step-panel="0" aria-labelledby="upload-title">
+        <h2 id="upload-title">Empieza con tu archivo</h2>
+        <p class="upload-hint">Selecciona un archivo CSV para ver sus datos.</p>
         <form method="POST" enctype="multipart/form-data">
             <input class="file-input" type="file" name="archivo_csv" accept=".csv" required aria-label="Selecciona el archivo CSV">
             <button class="submit-button" type="submit">Cargar Dataset</button>
@@ -19,74 +44,325 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
     </section>
 
     $if nombre_archivo:
-        <section class="results" aria-labelledby="results-title">
-            <section class="panel summary-section" aria-labelledby="results-title">
-                <div class="results-heading">
-                    <div>
-                        <h2 id="results-title">Resumen del archivo</h2>
-                        <p class="filename">$nombre_archivo</p>
+        <section class="workflow-step" id="step-explore" data-step-panel="1" data-exploration aria-labelledby="explore-title">
+            <div class="results">
+                <section class="panel summary-section" aria-labelledby="explore-title">
+                    <div class="results-heading">
+                        <div>
+                            <h2 id="explore-title">Resumen del archivo</h2>
+                            <p class="filename">$nombre_archivo</p>
+                        </div>
                     </div>
-                </div>
+                    <div class="summary">
+                        <div class="summary-card">
+                            <span class="summary-label">Filas</span>
+                            <span class="summary-value">$filas</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Columnas</span>
+                            <span class="summary-value">$cantidad_columnas</span>
+                        </div>
+                    </div>
+                </section>
 
-                <div class="summary">
-                    <div class="summary-card">
-                        <span class="summary-label">Filas</span>
-                        <span class="summary-value">$filas</span>
-                    </div>
-                    <div class="summary-card">
-                        <span class="summary-label">Columnas</span>
-                        <span class="summary-value">$cantidad_columnas</span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="panel data-section preview-section" aria-labelledby="preview-title">
-                <h3 class="stats-title" id="preview-title">Vista previa de los primeros 5 registros</h3>
-                <div class="table-container">
-                    <table class="preview-table">
-                        <thead>
-                            <tr>
-                                $for encabezado in encabezados:
-                                    <th scope="col">$encabezado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            $for registro in registros:
+                <section class="panel data-section preview-section" aria-labelledby="preview-title">
+                    <h3 class="stats-title" id="preview-title">Vista previa de los primeros 5 registros</h3>
+                    <div class="table-container">
+                        <table class="preview-table">
+                            <thead>
                                 <tr>
-                                    $for valor in registro:
-                                        <td>$valor</td>
+                                    $for encabezado in encabezados:
+                                        <th scope="col">$encabezado</th>
                                 </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                            </thead>
+                            <tbody>
+                                $for registro in registros:
+                                    <tr>
+                                        $for valor in registro:
+                                            <td>$valor</td>
+                                    </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-            <section class="panel data-section statistics-section" aria-labelledby="statistics-title">
-                <h3 class="stats-title" id="statistics-title">Estadisticas de Columna</h3>
-                <div class="stats-grid">
-                    $for columna in estadisticas:
-                        <details class="column-card">
-                            <summary class="column-name">$columna["nombre"]</summary>
-                            <dl class="stat-list">
-                                <dt>Tipo de dato</dt>
-                                <dd>$columna["tipo"]</dd>
-                                <dt>Valores nulos</dt>
-                                <dd>$columna["nulos"]</dd>
-                                <dt>Maximo</dt>
-                                <dd>$columna["maximo"]</dd>
-                                <dt>Minimo</dt>
-                                <dd>$columna["minimo"]</dd>
-                                <dt>Mediana</dt>
-                                <dd>$columna["mediana"]</dd>
-                                <dt>Media</dt>
-                                <dd>$columna["media"]</dd>
-                                <dt>Desviacion estandar</dt>
-                                <dd>$columna["desviacion"]</dd>
-                                <dt>Moda</dt>
-                                <dd>$columna["moda"]</dd>
-                            </dl>
-                        </details>
+                <section class="panel data-section statistics-section" aria-labelledby="statistics-title">
+                    <h3 class="stats-title" id="statistics-title">Estadísticas de columna</h3>
+                    <div class="stats-grid">
+                        $for columna in estadisticas:
+                            <details class="column-card">
+                                <summary class="column-name">$columna["nombre"]</summary>
+                                <dl class="stat-list">
+                                    <dt>Tipo de dato</dt>
+                                    <dd>$columna["tipo"]</dd>
+                                    <dt>Valores nulos</dt>
+                                    <dd>$columna["nulos"]</dd>
+                                    <dt>Máximo</dt>
+                                    <dd>$columna["maximo"]</dd>
+                                    <dt>Mínimo</dt>
+                                    <dd>$columna["minimo"]</dd>
+                                    <dt>Mediana</dt>
+                                    <dd>$columna["mediana"]</dd>
+                                    <dt>Media</dt>
+                                    <dd>$columna["media"]</dd>
+                                    <dt>Desviación estándar</dt>
+                                    <dd>$columna["desviacion"]</dd>
+                                    <dt>Moda</dt>
+                                    <dd>$columna["moda"]</dd>
+                                </dl>
+                            </details>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="workflow-step panel preprocess-panel" id="step-preprocess" data-step-panel="2" aria-labelledby="preprocess-title">
+            <h2 class="stats-title" id="preprocess-title">Selecciona y normaliza tus datos</h2>
+            <p class="preprocess-hint">
+                Los valores numéricos faltantes se reemplazan por la mediana y los categóricos por el valor más frecuente.
+                Las variables categóricas predictoras se codifican con OneHotEncoder; la variable objetivo se conserva sin transformar.
+            </p>
+            <form method="POST" class="preprocess-form">
+                <input type="hidden" name="accion" value="preprocesar">
+                <input type="hidden" name="nombre_archivo" value="$nombre_archivo">
+
+                <div class="preprocess-grid">
+                    <fieldset class="preprocess-fieldset">
+                        <legend>Variables predictoras (X)</legend>
+                        <div class="column-options">
+                            $for encabezado in encabezados:
+                                <label class="column-option">
+                                    <input type="checkbox" name="predictoras" value="$encabezado">
+                                    <span>$encabezado</span>
+                                </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="preprocess-controls">
+                        <label for="objetivo">Variable objetivo (y)</label>
+                        <select id="objetivo" name="objetivo">
+                            <option value="">Selecciona la variable objetivo</option>
+                            $for encabezado in encabezados:
+                                <option value="$encabezado">$encabezado</option>
+                        </select>
+
+                        <fieldset class="preprocess-fieldset">
+                            <legend>Escalado de características numéricas</legend>
+                            <label class="option-label">
+                                <input type="radio" name="escalado" value="estandar" checked>
+                                Estándar (StandardScaler)
+                            </label>
+                            <label class="option-label">
+                                <input type="radio" name="escalado" value="minmax">
+                                Min-Max (MinMaxScaler)
+                            </label>
+                        </fieldset>
+
+                        <fieldset class="preprocess-fieldset">
+                            <legend>Rango Min-Max</legend>
+                            <div class="range-controls">
+                                <label for="rango-minimo">Mínimo</label>
+                                <input id="rango-minimo" type="number" step="any" name="rango_minimo" value="0">
+                                <label for="rango-maximo">Máximo</label>
+                                <input id="rango-maximo" type="number" step="any" name="rango_maximo" value="1">
+                            </div>
+                        </fieldset>
+                    </div>
                 </div>
-            </section>
+
+                <button class="submit-button" type="submit">Aplicar preprocesamiento</button>
+            </form>
+
+            $if error_preprocesamiento:
+                <p class="error-message" role="alert" data-feedback="preprocessing">$error_preprocesamiento</p>
+            $if preprocesamiento_completo:
+                <p class="success-message preprocess-complete" role="status">
+                    Preprocesamiento aplicado. Descarga el
+                    <a href="/static/csv/datos_preprocesados.csv" download>CSV transformado</a>
+                    o el
+                    <a href="/static/csv/dataset_preprocesado.joblib" download>dataset con el transformador</a>.
+                </p>
+        </section>
+    $if preprocesamiento_completo:
+        <section class="workflow-step panel preprocess-panel training-panel" id="step-training" data-step-panel="3" aria-labelledby="training-title">
+            <h2 class="stats-title" id="training-title">Configura el modelo</h2>
+            <p class="preprocess-hint">
+                El preprocesador se ajusta solo con los datos de entrenamiento para evitar filtrar información de prueba.
+            </p>
+            <form method="POST" class="preprocess-form">
+                <input type="hidden" name="accion" value="entrenar">
+                <input type="hidden" name="nombre_archivo" value="$nombre_archivo">
+
+                <div class="preprocess-grid">
+                    <fieldset class="preprocess-fieldset">
+                        <legend>Tipo de aprendizaje</legend>
+                        <label class="option-label">
+                            <input type="radio" name="tipo_modelo" value="regresion" checked>
+                            Regresión — Regresión Lineal
+                        </label>
+                        <label class="option-label">
+                            <input type="radio" name="tipo_modelo" value="clasificacion">
+                            Clasificación — Regresión Logística
+                        </label>
+                    </fieldset>
+
+                    <div class="preprocess-controls">
+                        <label for="porcentaje-entrenamiento">Porcentaje para entrenamiento</label>
+                        <div class="range-controls">
+                            <input
+                                id="porcentaje-entrenamiento"
+                                type="number"
+                                name="porcentaje_entrenamiento"
+                                min="50"
+                                max="90"
+                                step="1"
+                                value="80"
+                                required
+                            >
+                            <span>% entrenamiento / restante para prueba</span>
+                        </div>
+                        <label for="semilla">Semilla aleatoria (random_state)</label>
+                        <input id="semilla" type="number" name="semilla" min="0" max="4294967295" value="123" required>
+                    </div>
+                </div>
+
+                <button class="submit-button" type="submit">Entrenar modelo</button>
+            </form>
+
+            $if error_entrenamiento:
+                <p class="error-message" role="alert" data-feedback="training">$error_entrenamiento</p>
+        </section>
+
+    $if resultado_entrenamiento:
+        <section class="workflow-step panel preprocess-panel" id="step-model" data-step-panel="4" aria-labelledby="model-title">
+            <h2 class="stats-title" id="model-title">Modelo entrenado</h2>
+            <div class="training-result" role="status">
+                <h3>Modelo entrenado y guardado exitosamente</h3>
+                <p>Algoritmo: $resultado_entrenamiento["algoritmo"]</p>
+                <p>
+                    Registros de entrenamiento: $resultado_entrenamiento["filas_entrenamiento"] |
+                    Registros de prueba: $resultado_entrenamiento["filas_prueba"]
+                </p>
+                <p>
+                    División: $resultado_entrenamiento["porcentaje_entrenamiento"]% / $resultado_entrenamiento["porcentaje_prueba"]% |
+                    Semilla: $resultado_entrenamiento["semilla"]
+                </p>
+                <dl class="stat-list">
+                    $for nombre, valor in resultado_entrenamiento["metricas"].items():
+                        <dt>$nombre</dt>
+                        <dd>$valor</dd>
+                </dl>
+                <img
+                    class="evaluation-plot"
+                    src="/static/modelos/evaluacion.png"
+                    alt="Gráfico de evaluación del modelo"
+                >
+                <a class="model-download" href="/static/modelos/modelo_entrenado.pkl" download>
+                    Descargar modelo entrenado
+                </a>
+                $if modelo_entrenado:
+                    <button class="submit-button" type="button" data-go-step="5">
+                        Continuar a predicciones
+                    </button>
+            </div>
+        </section>
+
+    $if modelo_entrenado:
+        <section class="workflow-step panel preprocess-panel prediction-panel" id="step-prediction" data-step-panel="5" aria-labelledby="prediction-title">
+            <h2 class="stats-title" id="prediction-title">Prueba una predicción</h2>
+            <p class="preprocess-hint">Ingresa los valores de las variables predictoras.</p>
+            <form method="POST" class="preprocess-form">
+                <input type="hidden" name="accion" value="predecir">
+                <input type="hidden" name="nombre_archivo" value="$nombre_archivo">
+                <div class="prediction-fields">
+                    $for campo in campos_prediccion:
+                        <div class="prediction-field">
+                            <label for="predictor-$campo['indice']">$campo["nombre"]</label>
+                            $if campo["tipo"] == "numero":
+                                <input
+                                    id="predictor-$campo['indice']"
+                                    type="number"
+                                    name="predictor_$campo['indice']"
+                                    step="any"
+                                    required
+                                >
+                            $else:
+                                <select
+                                    id="predictor-$campo['indice']"
+                                    name="predictor_$campo['indice']"
+                                    required
+                                >
+                                    $for indice, categoria in enumerate(campo["categorias"]):
+                                        <option value="$indice">$categoria</option>
+                                </select>
+                        </div>
+                </div>
+                <button class="submit-button" type="submit">Predecir</button>
+            </form>
+
+            $if error_prediccion:
+                <p class="error-message" role="alert" data-feedback="prediction">$error_prediccion</p>
+            $if resultado_prediccion:
+                <div class="prediction-result" role="status" data-feedback="prediction">
+                    <span class="summary-label">Resultado</span>
+                    <strong>$resultado_prediccion["valor"]</strong>
+                    $if resultado_prediccion["tipo"] == "clasificacion":
+                        <span>Probabilidad: $resultado_prediccion["probabilidad"]%</span>
+                </div>
         </section>
 </main>
+
+<script>
+    (function () {
+        const tabs = Array.from(document.querySelectorAll("[data-step-tab]"));
+        const panels = Array.from(document.querySelectorAll("[data-step-panel]"));
+        if (!tabs.length || !panels.length) return;
+
+        let currentStep = "0";
+        if (document.querySelector('[data-feedback="prediction"]')) {
+            currentStep = "5";
+        } else if (document.querySelector(".training-result")) {
+            currentStep = "4";
+        } else if (document.querySelector('[data-feedback="training"]')) {
+            currentStep = "3";
+        } else if (document.querySelector(".preprocess-complete")) {
+            currentStep = "3";
+        } else if (document.querySelector('[data-feedback="preprocessing"]')) {
+            currentStep = "2";
+        } else if (document.querySelector("[data-exploration]")) {
+            currentStep = "1";
+        }
+
+        function activateStep(step) {
+            const panel = panels.find(function (item) {
+                return item.dataset.stepPanel === step;
+            });
+            if (!panel) return;
+
+            panels.forEach(function (item) {
+                item.hidden = item !== panel;
+            });
+            tabs.forEach(function (tab) {
+                if (tab.dataset.stepTab === step) {
+                    tab.setAttribute("aria-current", "step");
+                } else {
+                    tab.removeAttribute("aria-current");
+                }
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                activateStep(tab.dataset.stepTab);
+            });
+        });
+        document.querySelectorAll("[data-go-step]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                activateStep(button.dataset.goStep);
+            });
+        });
+
+        document.documentElement.classList.add("js-enabled");
+        activateStep(currentStep);
+    })();
+</script>

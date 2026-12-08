@@ -1,0 +1,5 @@
+RUTA_CSV = "static/csv/datos.csv"
+RUTA_CSV_PREPROCESADO = "static/csv/datos_preprocesados.csv"
+RUTA_DATASET_PREPROCESADO = "static/csv/dataset_preprocesado.joblib"
+RUTA_MODELO_ENTRENADO = "static/modelos/modelo_entrenado.pkl"
+RUTA_GRAFICO_MODELO = "static/modelos/evaluacion.png"
