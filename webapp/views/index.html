@@ -1,42 +1,50 @@
 $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabezados, registros, error_preprocesamiento, preprocesamiento_completo, error_entrenamiento, resultado_entrenamiento, error_prediccion, resultado_prediccion, campos_prediccion, modelo_entrenado)
 <main class="page">
     <header class="intro">
-        <p class="eyebrow">Analisis de datos, sin complicaciones</p>
-        <h1>Tu CSV, mas claro.</h1>
-        <p class="subtitle">Carga tus datos, explóralos y crea un modelo paso a paso.</p>
+        <p class="eyebrow">Proyecto de Fundamentos de IA</p>
+        <h1>Análisis de datos y modelos predictivos</h1>
+        <p class="subtitle">Carga un archivo CSV para explorar sus datos, preparar variables, entrenar un modelo y probar predicciones.</p>
     </header>
 
-    <nav class="step-tabs" aria-label="Etapas del analisis">
+    <div class="workflow-layout">
+    <nav class="step-tabs" aria-label="Etapas del flujo de trabajo">
         <button class="step-tab" type="button" data-step-tab="0" aria-controls="step-upload">
-            1. Cargar datos
+            <span class="step-number">1</span>
+            <span>Cargar archivo</span>
         </button>
         $if nombre_archivo:
             <button class="step-tab" type="button" data-step-tab="1" aria-controls="step-explore">
-                2. Explorar
+                <span class="step-number">2</span>
+                <span>Explorar datos</span>
             </button>
             <button class="step-tab" type="button" data-step-tab="2" aria-controls="step-preprocess">
-                3. Preprocesar
+                <span class="step-number">3</span>
+                <span>Preparar variables</span>
             </button>
         $if preprocesamiento_completo:
             <button class="step-tab" type="button" data-step-tab="3" aria-controls="step-training">
-                4. Configurar modelo
+                <span class="step-number">4</span>
+                <span>Entrenar modelo</span>
             </button>
         $if resultado_entrenamiento:
             <button class="step-tab" type="button" data-step-tab="4" aria-controls="step-model">
-                5. Modelo entrenado
+                <span class="step-number">5</span>
+                <span>Resultados</span>
             </button>
         $if modelo_entrenado:
             <button class="step-tab" type="button" data-step-tab="5" aria-controls="step-prediction">
-                6. Predicciones
+                <span class="step-number">6</span>
+                <span>Hacer predicción</span>
             </button>
     </nav>
 
+    <div class="workflow-content">
     <section class="workflow-step upload-panel" id="step-upload" data-step-panel="0" aria-labelledby="upload-title">
-        <h2 id="upload-title">Empieza con tu archivo</h2>
-        <p class="upload-hint">Selecciona un archivo CSV para ver sus datos.</p>
+        <h2 id="upload-title">Cargar conjunto de datos</h2>
+        <p class="upload-hint">Selecciona un archivo CSV con encabezados para comenzar el análisis.</p>
         <form method="POST" enctype="multipart/form-data">
             <input class="file-input" type="file" name="archivo_csv" accept=".csv" required aria-label="Selecciona el archivo CSV">
-            <button class="submit-button" type="submit">Cargar Dataset</button>
+            <button class="submit-button" type="submit">Cargar CSV</button>
         </form>
 
         $if error:
@@ -49,7 +57,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                 <section class="panel summary-section" aria-labelledby="explore-title">
                     <div class="results-heading">
                         <div>
-                            <h2 id="explore-title">Resumen del archivo</h2>
+                            <h2 id="explore-title">Resumen del conjunto de datos</h2>
                             <p class="filename">$nombre_archivo</p>
                         </div>
                     </div>
@@ -66,7 +74,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                 </section>
 
                 <section class="panel data-section preview-section" aria-labelledby="preview-title">
-                    <h3 class="stats-title" id="preview-title">Vista previa de los primeros 5 registros</h3>
+                    <h3 class="stats-title" id="preview-title">Primeros 5 registros</h3>
                     <div class="table-container">
                         <table class="preview-table">
                             <thead>
@@ -87,7 +95,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                 </section>
 
                 <section class="panel data-section statistics-section" aria-labelledby="statistics-title">
-                    <h3 class="stats-title" id="statistics-title">Estadísticas de columna</h3>
+                    <h3 class="stats-title" id="statistics-title">Estadísticas descriptivas</h3>
                     <div class="stats-grid">
                         $for columna in estadisticas:
                             <details class="column-card">
@@ -117,10 +125,10 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
         </section>
 
         <section class="workflow-step panel preprocess-panel" id="step-preprocess" data-step-panel="2" aria-labelledby="preprocess-title">
-            <h2 class="stats-title" id="preprocess-title">Selecciona y normaliza tus datos</h2>
+            <h2 class="stats-title" id="preprocess-title">Preparar variables</h2>
             <p class="preprocess-hint">
-                Los valores numéricos faltantes se reemplazan por la mediana y los categóricos por el valor más frecuente.
-                Las variables categóricas predictoras se codifican con OneHotEncoder; la variable objetivo se conserva sin transformar.
+                Selecciona las variables de entrada y la variable que quieres predecir.
+                Se completarán los valores faltantes y se transformarán las variables predictoras según su tipo.
             </p>
             <form method="POST" class="preprocess-form">
                 <input type="hidden" name="accion" value="preprocesar">
@@ -147,14 +155,14 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                         </select>
 
                         <fieldset class="preprocess-fieldset">
-                            <legend>Escalado de características numéricas</legend>
+                            <legend>Escalado de variables numéricas</legend>
                             <label class="option-label">
                                 <input type="radio" name="escalado" value="estandar" checked>
-                                Estándar (StandardScaler)
+                                Estándar (media 0, desviación 1)
                             </label>
                             <label class="option-label">
                                 <input type="radio" name="escalado" value="minmax">
-                                Min-Max (MinMaxScaler)
+                                Min-Max (rango configurable)
                             </label>
                         </fieldset>
 
@@ -185,9 +193,9 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
         </section>
     $if preprocesamiento_completo:
         <section class="workflow-step panel preprocess-panel training-panel" id="step-training" data-step-panel="3" aria-labelledby="training-title">
-            <h2 class="stats-title" id="training-title">Configura el modelo</h2>
+            <h2 class="stats-title" id="training-title">Entrenar modelo</h2>
             <p class="preprocess-hint">
-                El preprocesador se ajusta solo con los datos de entrenamiento para evitar filtrar información de prueba.
+                Elige el algoritmo, la proporción de datos para evaluación y la semilla aleatoria.
             </p>
             <form method="POST" class="preprocess-form">
                 <input type="hidden" name="accion" value="entrenar">
@@ -195,19 +203,19 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
 
                 <div class="preprocess-grid">
                     <fieldset class="preprocess-fieldset">
-                        <legend>Tipo de aprendizaje</legend>
+                        <legend>Tipo de modelo</legend>
                         <label class="option-label">
                             <input type="radio" name="tipo_modelo" value="regresion" checked>
-                            Regresión — Regresión Lineal
+                            Regresión (variable objetivo numérica, Regresión Lineal)
                         </label>
                         <label class="option-label">
                             <input type="radio" name="tipo_modelo" value="clasificacion">
-                            Clasificación — Regresión Logística
+                            Clasificación (categorías, Regresión Logística)
                         </label>
                     </fieldset>
 
                     <div class="preprocess-controls">
-                        <label for="porcentaje-entrenamiento">Porcentaje para entrenamiento</label>
+                        <label for="porcentaje-entrenamiento">Porcentaje de datos para entrenamiento</label>
                         <div class="range-controls">
                             <input
                                 id="porcentaje-entrenamiento"
@@ -235,7 +243,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
 
     $if resultado_entrenamiento:
         <section class="workflow-step panel preprocess-panel" id="step-model" data-step-panel="4" aria-labelledby="model-title">
-            <h2 class="stats-title" id="model-title">Modelo entrenado</h2>
+            <h2 class="stats-title" id="model-title">Resultados del entrenamiento</h2>
             <div class="training-result" role="status">
                 <h3>Modelo entrenado y guardado exitosamente</h3>
                 <p>Algoritmo: $resultado_entrenamiento["algoritmo"]</p>
@@ -269,8 +277,8 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
 
     $if modelo_entrenado:
         <section class="workflow-step panel preprocess-panel prediction-panel" id="step-prediction" data-step-panel="5" aria-labelledby="prediction-title">
-            <h2 class="stats-title" id="prediction-title">Prueba una predicción</h2>
-            <p class="preprocess-hint">Ingresa los valores de las variables predictoras.</p>
+            <h2 class="stats-title" id="prediction-title">Realizar una predicción</h2>
+            <p class="preprocess-hint">Ingresa valores para las variables de entrada y consulta la predicción del modelo.</p>
             <form method="POST" class="preprocess-form">
                 <input type="hidden" name="accion" value="predecir">
                 <input type="hidden" name="nombre_archivo" value="$nombre_archivo">
@@ -297,7 +305,7 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                                 </select>
                         </div>
                 </div>
-                <button class="submit-button" type="submit">Predecir</button>
+                <button class="submit-button" type="submit">Obtener predicción</button>
             </form>
 
             $if error_prediccion:
@@ -310,6 +318,8 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                         <span>Probabilidad: $resultado_prediccion["probabilidad"]%</span>
                 </div>
         </section>
+    </div>
+    </div>
 </main>
 
 <script>
@@ -361,6 +371,42 @@ $def with (error, nombre_archivo, filas, cantidad_columnas, estadisticas, encabe
                 activateStep(button.dataset.goStep);
             });
         });
+
+        const objective = document.querySelector("#objetivo");
+        if (objective) {
+            const predictors = Array.from(
+                document.querySelectorAll('input[name="predictoras"]')
+            );
+            let previousObjective = "";
+
+            function syncPredictors() {
+                if (previousObjective) {
+                    const previous = predictors.find(function (input) {
+                        return input.value === previousObjective;
+                    });
+                    if (previous) {
+                        previous.disabled = false;
+                        previous.checked = true;
+                        previous.closest(".column-option").hidden = false;
+                    }
+                }
+
+                previousObjective = objective.value;
+                if (previousObjective) {
+                    const selected = predictors.find(function (input) {
+                        return input.value === previousObjective;
+                    });
+                    if (selected) {
+                        selected.checked = false;
+                        selected.disabled = true;
+                        selected.closest(".column-option").hidden = true;
+                    }
+                }
+            }
+
+            objective.addEventListener("change", syncPredictors);
+            syncPredictors();
+        }
 
         document.documentElement.classList.add("js-enabled");
         activateStep(currentStep);
